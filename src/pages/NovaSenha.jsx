@@ -1,6 +1,6 @@
 /* ============================================================
-   CRIAR SENHA NOVA — aparece para quem abriu o link de
-   "esqueci minha senha". Sem esta tela, o link só abria o app e
+   CRIAR A SENHA — aparece para quem abriu o link do e-mail:
+   primeiro acesso de quem comprou ou "esqueci minha senha". Sem esta tela, o link só abria o app e
    a senha antiga continuava valendo.
    ============================================================ */
 
@@ -32,9 +32,9 @@ export default function NovaSenha({ email, onPronto }) {
     <div className="app">
       <div className="page" style={{ paddingTop: 60, maxWidth: 420 }}>
         <form className="card stack-2" onSubmit={salvar}>
-          <div className="t-title">Criar uma senha nova</div>
+          <div className="t-title">Crie a sua senha</div>
           <div className="t-caption" style={{ overflowWrap: 'anywhere' }}>Conta: {email}</div>
-          <Campo label="Senha nova" dica={`Mínimo de ${SENHA_MINIMA} caracteres.`}>
+          <Campo label="Senha" dica={`Mínimo de ${SENHA_MINIMA} caracteres.`}>
             <input className="ipt" type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} required />
           </Campo>
           <Campo label="Repita a senha">

@@ -12,7 +12,8 @@ import { useEffect, useState } from 'react'
 import { supabase, supabaseConfigurado } from './lib/supabase'
 import { DadosProvider } from './lib/DadosContext'
 import Login from './pages/Login'
-import SemEmpresa from './pages/SemEmpresa'
+import SemAcesso from './pages/SemAcesso'
+import Clientes from './pages/Clientes'
 import Convite from './pages/Convite'
 import NovaSenha from './pages/NovaSenha'
 import AppCampo from './pages/AppCampo'
@@ -75,6 +76,14 @@ export default function App() {
     return () => { vivo = false }
   }, [sessao, versaoPerfil])
 
+  // área do dono do Prumo: .../#clientes (o banco só responde para o dono)
+  const [naAreaDoDono, setNaAreaDoDono] = useState(() => window.location.hash === '#clientes')
+  useEffect(() => {
+    const mudou = () => setNaAreaDoDono(window.location.hash === '#clientes')
+    window.addEventListener('hashchange', mudou)
+    return () => window.removeEventListener('hashchange', mudou)
+  }, [])
+
   // link colado numa aba que já estava aberta: só muda o "#", então recarrega
   useEffect(() => {
     const colou = () => { if (lerLinkDoEndereco()) window.location.reload() }
@@ -128,12 +137,21 @@ export default function App() {
     )
   }
 
+  if (naAreaDoDono) {
+    return (
+      <Clientes onVoltar={() => {
+        window.history.replaceState(null, '', window.location.pathname)
+        setNaAreaDoDono(false)
+      }} />
+    )
+  }
+
   /* Conta sem empresa: só aceita convite (o acesso é só por convite).
      Sem empresa, o banco nem deixa a pessoa ler o próprio perfil (a
      regra de acesso é por organização): perfil vazio, sem erro de
      leitura, é esse caso. */
   if ((!perfil && !erroPerfil) || (perfil && !perfil.organization_id)) {
-    return <SemEmpresa perfil={perfil} onEntrou={() => setVersaoPerfil((v) => v + 1)} onSair={sair} />
+    return <SemAcesso perfil={perfil} onEntrou={() => setVersaoPerfil((v) => v + 1)} onSair={sair} />
   }
 
   /* A conta existe, mas nenhum admin liberou o acesso ainda.

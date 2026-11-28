@@ -8,6 +8,7 @@ import { APP_NOME } from '../lib/config'
 import { supabase, supabaseConfigurado } from '../lib/supabase'
 import { Campo } from '../components'
 import { pedirTroca, abrirNoWhatsapp, pedidoDeSenhaPorWhatsapp } from '../lib/linkConvite'
+import { enviarAcesso } from '../lib/assinatura'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -35,6 +36,17 @@ export default function Login() {
     setEnviando(false)
     if (error) setErro('Não consegui enviar o e-mail.')
     else setAviso('Se existir conta com esse e-mail e o envio estiver disponível, o link chega em instantes.')
+  }
+
+  // quem comprou: o link para criar a senha vai para o e-mail da compra
+  const receberAcesso = async () => {
+    setErro(''); setAviso(''); setPediu(false)
+    if (!email.trim()) { setErro('Escreva primeiro o e-mail usado na compra.'); return }
+    setEnviando(true)
+    const { error } = await enviarAcesso(email)
+    setEnviando(false)
+    if (error) setErro('Não consegui enviar agora. Espere alguns minutos e tente de novo.')
+    else setAviso('Se existe uma compra com este e-mail, o link para criar a senha chega em alguns minutos. Olhe também no spam.')
   }
 
   const entrar = async (e) => {
@@ -139,8 +151,14 @@ export default function Login() {
           </form>
 
           <div className="card" style={{ marginTop: 14 }}>
-            <div className="t-caption" style={{ lineHeight: 1.5 }}>
-              O acesso é só por convite. Recebeu um? Abra o link que veio na mensagem.
+            <div className="t-caption" style={{ lineHeight: 1.5, marginBottom: 10 }}>
+              <strong>Comprou o Prumo?</strong> Escreva acima o e-mail da compra e receba o link para criar a senha.
+            </div>
+            <button type="button" className="btn btn-secondary btn-block" onClick={receberAcesso} disabled={enviando}>
+              Receber meu acesso por e-mail
+            </button>
+            <div className="t-caption" style={{ lineHeight: 1.5, marginTop: 10 }}>
+              Faz parte de uma equipe? O acesso é por convite: abra o link que veio na mensagem.
             </div>
           </div>
         </div>
