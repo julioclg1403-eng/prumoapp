@@ -27,7 +27,6 @@ import { useDados } from '../lib/DadosContext'
 import { hojeISO, formatarData, formatarDataCurta, formatarDataHora, formatarDinheiro, diarioDaData, filtrarPorPeriodo, rotuloPeriodo, plural, equipeDoEvento, custoMedioEpiComFallback, somarDias, somarMeses } from '../lib/dominio'
 import { calcularQuantidade, formulaComValores } from '../lib/formulaProducao'
 import { linkTemporarioPlanta } from '../lib/plantasProducao'
-import { supabase } from '../lib/supabase'
 import {
   Icon, Chip, PageHeader, Segmentos, Sheet, Campo, Confirmar, Vazio, Indicador, FiltroPeriodo, SecaoRecolhivel, Selecionavel,
   BotaoRelatorio, RelatorioFolha, SecaoRelatorio, TabelaRelatorio,
@@ -915,7 +914,7 @@ function AbaDashboardRendimento({ dados }) {
             <GraficoColunas itens={comCores(porLocal)} formatarValor={(v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} />
           </div>
 
-          <PainelSinapi servico={servicoSelecionado} tipo={tipoSelecionado} unidade={unidadeSelecionada} porColaborador={porColaborador} servicoFiltroId={servicoFiltroId} dados={dados} />
+          <PainelSinapi tipo={tipoSelecionado} unidade={unidadeSelecionada} porColaborador={porColaborador} />
         </>
       )}
     </div>
@@ -923,61 +922,10 @@ function AbaDashboardRendimento({ dados }) {
 }
 
 /* ── Comparação com o SINAPI ────────────────────────────────────
-   Busca sob demanda (nunca automática — custa dinheiro e tempo):
-   pede pro assistente de IA (Claude com busca na web) achar a
-   composição SINAPI e devolver só um JSON, sem prosa, pra virar
-   gráfico. O resultado fica GRAVADO no tipo de serviço (não só na
-   tela) — pedido do Julio pra nunca repetir a mesma busca e gastar
-   crédito à toa: "armação CA-50" tem o mesmo coeficiente não importa
-   qual Serviço/obra/contrato, então uma busca serve pra sempre até
-   alguém pedir "Buscar de novo" de propósito. */
-function PainelSinapi({ servico, tipo, unidade, porColaborador, servicoFiltroId, dados }) {
-  const [buscando, setBuscando] = useState(false)
-  const [resultado, setResultado] = useState(null)
-  const [erro, setErro] = useState('')
-
-  useEffect(() => {
-    setResultado(tipo?.sinapi_referencia || null)
-    setErro('')
-  }, [servicoFiltroId, tipo])
-
-  const buscar = async () => {
-    if (!servico || !tipo) return
-    setBuscando(true)
-    setErro('')
-    try {
-      const prompt = `Busque a composição de referência do SINAPI mais atual pro serviço "${servico.nome}" `
-        + `(tipo: ${tipo.nome}, unidade de resultado: ${unidade}). Preciso do coeficiente de produtividade: `
-        + `quanto ${unidade} uma equipe/oficial produz por dia (jornada de 8h).\n\n`
-        + 'Responda SOMENTE com um JSON válido, sem nenhum texto antes ou depois, exatamente neste formato:\n'
-        + '{"encontrado": true ou false, "coeficiente_por_dia": número ou null, "codigo_composicao": string ou null, '
-        + '"revisao": string ou null, "fonte_url": string ou null, "observacao": string ou null}'
-
-      let historico = [{ role: 'user', content: prompt }]
-      let conteudoFinal = null
-      for (let i = 0; i < 4; i++) {
-        const { data, error } = await supabase.functions.invoke('prumo-chat', { body: { messages: historico, tools: [] } })
-        if (error) throw error
-        if (data?.error) throw new Error(data.error)
-        historico = [...historico, { role: 'assistant', content: data.content }]
-        if (data.stop_reason === 'pause_turn') continue
-        conteudoFinal = data.content
-        break
-      }
-      if (!conteudoFinal) throw new Error('Demorou demais pra responder.')
-
-      const texto = conteudoFinal.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim()
-      const bruto = texto.replace(/^```(json)?/i, '').replace(/```$/, '').trim()
-      const match = bruto.match(/\{[\s\S]*\}/)
-      const json = JSON.parse(match ? match[0] : bruto)
-      setResultado(json)
-      await dados.salvarSinapiTipo(tipo.id, json)
-    } catch {
-      setErro('Não consegui buscar a referência do SINAPI agora. Tenta de novo em instantes.')
-    } finally {
-      setBuscando(false)
-    }
-  }
+   Mostra a referência do SINAPI que estiver GRAVADA no tipo de
+   serviço. Sem referência gravada, o quadro não aparece. */
+function PainelSinapi({ tipo, unidade, porColaborador }) {
+  const resultado = tipo?.sinapi_referencia || null
 
   const mediaReal = useMemo(() => {
     if (porColaborador.length === 0) return null
@@ -985,55 +933,36 @@ function PainelSinapi({ servico, tipo, unidade, porColaborador, servicoFiltroId,
     return soma / porColaborador.length
   }, [porColaborador])
 
+  if (!resultado?.encontrado) return null
+
   return (
     <div className="card-flat">
       <div className="t-strong" style={{ marginBottom: 6 }}>Comparação com o SINAPI</div>
-      {!servico ? (
-        <div className="t-caption">Escolha um serviço no filtro acima pra comparar o rendimento com a referência do SINAPI.</div>
-      ) : (
-        <div className="stack-2">
-          {!resultado && !buscando && (
-            <button className="btn btn-secondary" onClick={buscar} style={{ alignSelf: 'flex-start' }}>
-              Buscar referência SINAPI pra «{servico.nome}»
-            </button>
-          )}
-          {buscando && <div className="t-caption">Buscando na web…</div>}
-          {erro && <div className="t-caption" style={{ color: 'var(--danger)' }}>{erro}</div>}
-
-          {resultado?.encontrado === false && (
-            <div className="t-caption">Não achei uma composição SINAPI clara pra esse serviço.{resultado.observacao ? ` ${resultado.observacao}` : ''}</div>
-          )}
-
-          {resultado?.encontrado && (
-            <>
-              {resultado.coeficiente_por_dia != null ? (
-                <RankingBarras
-                  itens={[
-                    { chave: 'sinapi', rotulo: `SINAPI${resultado.codigo_composicao ? ` (${resultado.codigo_composicao})` : ''}`, valor: resultado.coeficiente_por_dia, cor: 'var(--text-3)' },
-                    ...(mediaReal != null ? [{ chave: 'real', rotulo: 'Média real da obra', valor: mediaReal }] : []),
-                  ]}
-                  formatarValor={(v) => `${v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ${unidade}/dia`}
-                />
-              ) : (
-                <div className="t-caption">
-                  Achei a composição{resultado.codigo_composicao ? ` (${resultado.codigo_composicao})` : ''}, mas não consegui confirmar o coeficiente de produtividade exato — veja os detalhes abaixo.
-                </div>
-              )}
-              <div className="t-caption" style={{ color: 'var(--text-3)' }}>
-                {resultado.revisao && `Revisão ${resultado.revisao}. `}
-                {resultado.fonte_url && <>Fonte: <a href={resultado.fonte_url} target="_blank" rel="noreferrer">{resultado.fonte_url}</a>. </>}
-                {resultado.observacao}
-              </div>
-              {tipo?.sinapi_atualizado_em && (
-                <div className="t-caption">
-                  Salvo pro tipo «{tipo.nome}» — buscado em {formatarDataHora(tipo.sinapi_atualizado_em)}, não gasta crédito de novo até alguém pedir.
-                </div>
-              )}
-              <button className="btn btn-ghost btn-sm" onClick={buscar} style={{ alignSelf: 'flex-start' }}>Buscar de novo</button>
-            </>
-          )}
+      <div className="stack-2">
+        {resultado.coeficiente_por_dia != null ? (
+          <RankingBarras
+            itens={[
+              { chave: 'sinapi', rotulo: `SINAPI${resultado.codigo_composicao ? ` (${resultado.codigo_composicao})` : ''}`, valor: resultado.coeficiente_por_dia, cor: 'var(--text-3)' },
+              ...(mediaReal != null ? [{ chave: 'real', rotulo: 'Média real da obra', valor: mediaReal }] : []),
+            ]}
+            formatarValor={(v) => `${v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ${unidade}/dia`}
+          />
+        ) : (
+          <div className="t-caption">
+            Composição{resultado.codigo_composicao ? ` ${resultado.codigo_composicao}` : ''} sem coeficiente de produtividade confirmado. Veja os detalhes abaixo.
+          </div>
+        )}
+        <div className="t-caption" style={{ color: 'var(--text-3)' }}>
+          {resultado.revisao && `Revisão ${resultado.revisao}. `}
+          {resultado.fonte_url && <>Fonte: <a href={resultado.fonte_url} target="_blank" rel="noreferrer">{resultado.fonte_url}</a>. </>}
+          {resultado.observacao}
         </div>
-      )}
+        {tipo?.sinapi_atualizado_em && (
+          <div className="t-caption">
+            Referência salva para o tipo «{tipo.nome}» em {formatarDataHora(tipo.sinapi_atualizado_em)}.
+          </div>
+        )}
+      </div>
     </div>
   )
 }

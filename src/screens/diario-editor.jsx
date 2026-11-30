@@ -21,7 +21,7 @@ import {
 } from '../lib/dominio'
 import {
   Icon, Chip, Sheet, Confirmar, Campo, Vazio, Selecionavel, ItemLista, Segmentos,
-  CampoFotos, VisorFoto, useLinksDeFotos, TextareaComAudio,
+  CampoFotos, VisorFoto, useLinksDeFotos, AreaDeTexto,
   RelatorioFolha, SecaoRelatorio, TabelaRelatorio, FotosRelatorio,
 } from '../components'
 import { legendaAutomatica } from '../lib/fotos'
@@ -864,7 +864,7 @@ function CardFrente({
             <span className="t-num" style={{ opacity: 0.7 }}>{equipe.length}</span>
           </button>
 
-          <TextareaComAudio
+          <AreaDeTexto
             style={{ marginTop: 10, minHeight: 60 }}
             placeholder="Observação desta frente (opcional)"
             value={a.observacao || ''}
@@ -1032,7 +1032,7 @@ function EtapaOcorrencias({ diario, alterar, bloqueado }) {
             </select>
           </Campo>
           <Campo label="O que aconteceu">
-            <TextareaComAudio
+            <AreaDeTexto
               value={nova?.descricao || ''}
               onChange={(e) => setNova((n) => ({ ...n, descricao: e.target.value }))}
               placeholder="Descreva o suficiente para alguém entender daqui a um mês."
@@ -1131,7 +1131,7 @@ function EtapaRevisao({ diario, alterar, bloqueado, irPara, fotos }) {
           />
         </Campo>
         <Campo label="Observação geral">
-          <TextareaComAudio
+          <AreaDeTexto
             value={diario.observacao || ''} disabled={bloqueado}
             onChange={(e) => alterar({ observacao: e.target.value })}
             placeholder="O que mais precisa ficar registrado sobre este dia."

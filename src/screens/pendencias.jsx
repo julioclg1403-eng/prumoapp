@@ -19,7 +19,7 @@ import {
 import {
   Icon, Chip, PageHeader, Segmentos, Sheet, Campo, Confirmar, Vazio, Indicador, ItemLista,
   BotaoRelatorio, RelatorioFolha, SecaoRelatorio, TabelaRelatorio,
-  CampoFotos, VisorFoto, useLinksDeFotos, TextareaComAudio, CampoAnexos, useLinksDeAnexos,
+  CampoFotos, VisorFoto, useLinksDeFotos, AreaDeTexto, CampoAnexos, useLinksDeAnexos,
   FiltroPeriodo, SecaoRecolhivel,
 } from '../components'
 import { RankingBarras, GraficoDonut, GraficoColunas } from '../components/charts'
@@ -558,7 +558,7 @@ export default function Pendencias({ perfil, params = {} }) {
             />
           </Campo>
           <Campo label="Detalhe" >
-            <TextareaComAudio
+            <AreaDeTexto
               value={editando?.descricao || ''}
               onChange={(e) => setEditando((p) => ({ ...p, descricao: e.target.value }))}
               placeholder="Contexto suficiente para o responsável agir sem precisar perguntar."
@@ -594,7 +594,7 @@ export default function Pendencias({ perfil, params = {} }) {
             </div>
           </div>
           <Campo label="Resolução" dica="O que foi feito para resolver — fica registrado pra quem olhar depois.">
-            <TextareaComAudio
+            <AreaDeTexto
               value={editando?.resolucao || ''}
               onChange={(e) => setEditando((p) => ({ ...p, resolucao: e.target.value }))}
               placeholder="Ex.: reforçado o escoramento e liberado pela fiscalização."

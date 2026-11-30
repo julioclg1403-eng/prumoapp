@@ -6,8 +6,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { linksTemporarios, baixarFoto } from '../lib/fotos'
 import { linksTemporariosAnexos } from '../lib/anexos'
-import { transcrever } from '../lib/audio'
-import { melhorarTexto } from '../lib/melhorarTexto'
 import { gradeDoMes, somarMeses, rotuloMes } from '../lib/dominio'
 import { usePushNotifications } from '../hooks/usePushNotifications'
 
@@ -184,107 +182,11 @@ export function Campo({ label, children, dica }) {
   )
 }
 
-/* ── Campo de texto com microfone ─────────────────────────
-   Substituto de <textarea> em qualquer formulário do app: mesmas
-   props, mais um botão de gravar que transcreve e ACRESCENTA ao
-   que já estiver escrito (nunca troca — quem já tinha digitado
-   algo não perde nada se gravar por cima).
-
-   Três estados: parado → gravando → transcrevendo → parado. O
-   pedido de permissão do microfone só acontece no primeiro toque,
-   como qualquer app. */
-export function TextareaComAudio({ value, onChange, style, podeMelhorar, ...props }) {
-  const [estado, setEstado] = useState('parado') // parado | gravando | transcrevendo
-  const [erro, setErro] = useState('')
-  const [melhorando, setMelhorando] = useState(false)
-  const gravadorRef = useRef(null)
-  const pedacosRef = useRef([])
-
-  /* "Melhorar com IA" — reescreve o texto digitado num tom mais
-     técnico, pedido pontual do Julio pra Descrição e Comentários de
-     Projetos (campo opt-in via `podeMelhorar`, não em todo textarea
-     do app — observação de frente do Diário, por exemplo, não pediu
-     isso). Substitui o texto inteiro, igual a transcrição de áudio
-     faz — sem "desfazer" próprio porque o campo continua editável
-     normalmente depois, a pessoa ajusta na mão se a IA exagerar. */
-  const aoMelhorar = async () => {
-    if (!value?.trim() || melhorando) return
-    setErro('')
-    setMelhorando(true)
-    const melhorado = await melhorarTexto(value.trim())
-    setMelhorando(false)
-    if (!melhorado) { setErro('Não consegui melhorar o texto agora. Tenta de novo.'); return }
-    onChange({ target: { value: melhorado } })
-  }
-
-  const alternar = async () => {
-    if (estado === 'gravando') {
-      gravadorRef.current?.stop()
-      return
-    }
-    if (estado !== 'parado') return
-
-    setErro('')
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const gravador = new MediaRecorder(stream)
-      pedacosRef.current = []
-      gravador.ondataavailable = (e) => { if (e.data.size > 0) pedacosRef.current.push(e.data) }
-      gravador.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop())
-        setEstado('transcrevendo')
-        const blob = new Blob(pedacosRef.current, { type: gravador.mimeType || 'audio/webm' })
-        const texto = await transcrever(blob)
-        setEstado('parado')
-        if (texto == null) { setErro('Não consegui transcrever. Tenta de novo.'); return }
-        if (!texto.trim()) return
-        const atual = value || ''
-        onChange({ target: { value: atual ? `${atual}\n${texto.trim()}` : texto.trim() } })
-      }
-      gravadorRef.current = gravador
-      gravador.start()
-      setEstado('gravando')
-    } catch {
-      setErro('Não consegui acessar o microfone. Verifique a permissão do navegador.')
-    }
-  }
-
-  return (
-    <div>
-      <div style={{ position: 'relative' }}>
-        <textarea
-          className="txt" value={value} onChange={onChange}
-          style={{ paddingRight: props.disabled ? undefined : 46, ...style }} {...props}
-        />
-        {!props.disabled && (
-          <button
-            type="button" onClick={alternar} disabled={estado === 'transcrevendo'}
-            aria-label={estado === 'gravando' ? 'Parar gravação' : 'Gravar áudio'}
-            style={{
-              position: 'absolute', top: 8, right: 8, width: 30, height: 30, border: 0, borderRadius: 999,
-              background: estado === 'gravando' ? 'var(--danger)' : 'var(--surface-2)',
-              color: estado === 'gravando' ? '#fff' : 'var(--text-2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              cursor: estado === 'transcrevendo' ? 'default' : 'pointer',
-            }}
-          >
-            <Icon name={estado === 'gravando' ? 'parar' : 'microfone'} size={16} />
-          </button>
-        )}
-      </div>
-      {estado === 'gravando' && <div className="t-caption" style={{ marginTop: 4 }}>Gravando… toque de novo para parar.</div>}
-      {estado === 'transcrevendo' && <div className="t-caption" style={{ marginTop: 4 }}>Transcrevendo…</div>}
-      {podeMelhorar && !props.disabled && value?.trim() && (
-        <button
-          type="button" onClick={aoMelhorar} disabled={melhorando}
-          className="btn btn-ghost btn-sm" style={{ marginTop: 6, padding: '4px 8px' }}
-        >
-          <Icon name="melhorar" size={14} /> {melhorando ? 'Melhorando…' : 'Melhorar texto com IA'}
-        </button>
-      )}
-      {erro && <div className="t-caption" style={{ marginTop: 4, color: 'var(--danger)' }}>{erro}</div>}
-    </div>
-  )
+/* ── Campo de texto livre ─────────────────────────────────
+   Substituto de <textarea> nos formulários do app: mesmas props e
+   a mesma aparência em todas as telas. */
+export function AreaDeTexto({ style, ...props }) {
+  return <textarea className="txt" style={style} {...props} />
 }
 
 /* ── Filtro em segmentos ─────────────────────────────────── */

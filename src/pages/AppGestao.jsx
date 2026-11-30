@@ -7,7 +7,6 @@
 
 import { useState, useCallback } from 'react'
 import { Icon, useDesktop, BarraErro, AvisoAbrirPeloIcone, SinoNotificacoesPush } from '../components'
-import ChatBot from '../components/ChatBot'
 import { useDados } from '../lib/DadosContext'
 import { useAbrirQrMaterial } from '../lib/useAbrirQrMaterial'
 import { useAbrirQrColaborador } from '../lib/useAbrirQrColaborador'
@@ -208,7 +207,6 @@ export default function AppGestao({ perfil, onSair }) {
       <div className="app-body">{corpo}</div>
 
       <SinoNotificacoesPush />
-      <ChatBot navegar={goto} perfil={perfil} />
       <AvisoAbrirPeloIcone />
       <BarraErro mensagem={dados.erro} />
 

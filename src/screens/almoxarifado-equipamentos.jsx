@@ -17,7 +17,7 @@ import {
   rotuloPeriodo,
 } from '../lib/dominio'
 import {
-  Icon, Chip, PageHeader, Segmentos, Sheet, Campo, Confirmar, Vazio, ItemLista, TextareaComAudio,
+  Icon, Chip, PageHeader, Segmentos, Sheet, Campo, Confirmar, Vazio, ItemLista, AreaDeTexto,
   CampoFotos, VisorFoto, useLinksDeFotos, RelatorioFolha, SecaoRelatorio, FiltroPeriodo, SecaoRecolhivel,
 } from '../components'
 
@@ -510,7 +510,7 @@ export default function AlmoxarifadoEquipamentos({ perfil }) {
             </select>
           </Campo>
           <Campo label="Observação">
-            <TextareaComAudio
+            <AreaDeTexto
               value={editando?.observacao || ''}
               onChange={(e) => setEditando((p) => ({ ...p, observacao: e.target.value }))}
               placeholder="Estado, particularidade, o que for útil saber."
@@ -592,7 +592,7 @@ export default function AlmoxarifadoEquipamentos({ perfil }) {
               </div>
             </Campo>
             <Campo label="Observação" dica="Opcional">
-              <TextareaComAudio
+              <AreaDeTexto
                 value={entregando.observacao}
                 onChange={(e) => setEntregando((p) => ({ ...p, observacao: e.target.value }))}
                 placeholder="Estado do equipamento na entrega, particularidade…"

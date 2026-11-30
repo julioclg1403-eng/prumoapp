@@ -26,7 +26,7 @@ import {
 } from '../lib/dominio'
 import {
   Icon, Chip, PageHeader, Segmentos, Sheet, Campo, Confirmar, Vazio,
-  TextareaComAudio, CampoAnexos, useLinksDeAnexos, ChipToggle, SecaoRecolhivel,
+  AreaDeTexto, CampoAnexos, useLinksDeAnexos, ChipToggle, SecaoRecolhivel,
   RelatorioFolha, SecaoRelatorio, FotosRelatorio, BotaoRelatorio,
 } from '../components'
 import { enviarAnexoComentario } from '../lib/anexos'
@@ -548,8 +548,8 @@ function AbaDetalhes({ editando, setEditando, dados, garantirSalvo, travado }) {
         />
       </Campo>
       <Campo label="Descrição">
-        <TextareaComAudio
-          value={editando.descricao || ''} disabled={travado} podeMelhorar
+        <AreaDeTexto
+          value={editando.descricao || ''} disabled={travado}
           onChange={(e) => setEditando((p) => ({ ...p, descricao: e.target.value }))}
           placeholder="Contexto suficiente para quem for resolver."
         />
@@ -872,7 +872,7 @@ function AbaComentarios({ editando, setEditando, dados, perfil, garantirSalvo })
       )}
 
       <div>
-        <TextareaComAudio value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escreva um comentário…" podeMelhorar />
+        <AreaDeTexto value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escreva um comentário…" />
 
         {arquivos.length > 0 && (
           <div className="row-wrap" style={{ marginTop: 8, gap: 6 }}>

@@ -197,27 +197,6 @@ export default function Landing({ aoEntrar, aoCriar }) {
         </div>
       </section>
 
-      <section className="lp-secao claro" id="ana">
-        <div className="lp-wrap lp-ana">
-          <div>
-            <h2>A Ana, assistente da obra, dentro do app</h2>
-            <p className="lp-sub">Pergunte em linguagem de obra e receba a resposta com o dado do seu Prumo, sem caçar nas telas.</p>
-            <ul className="lp-lista">
-              <li><Certo /> Consulta efetivo, pendências, diários e prazos</li>
-              <li><Certo /> Abre a tela certa e cria lembretes por você</li>
-              <li><Certo /> Entende perguntas escritas em linguagem de obra</li>
-            </ul>
-          </div>
-          <div className="lp-chat" aria-hidden="true">
-            <div className="eu">Quantos estão na obra hoje?</div>
-            <div className="ana">12 pessoas presentes, de 4 empresas.</div>
-            <div className="eu">Tem pendência atrasada?</div>
-            <div className="ana">Duas: impermeabilização do reservatório (3 dias) e argamassa do 4º pavimento (1 dia).</div>
-            <small>Exemplo com dados fictícios</small>
-          </div>
-        </div>
-      </section>
-
       <section className="lp-secao" id="perguntas">
         <div className="lp-wrap estreito">
           <h2>Perguntas que todo engenheiro faz</h2>

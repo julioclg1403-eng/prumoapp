@@ -22,7 +22,7 @@ import {
   rotuloPeriodo,
 } from '../lib/dominio'
 import {
-  Icon, Chip, PageHeader, Segmentos, Sheet, Campo, Confirmar, Vazio, ItemLista, TextareaComAudio,
+  Icon, Chip, PageHeader, Segmentos, Sheet, Campo, Confirmar, Vazio, ItemLista, AreaDeTexto,
   CampoFotos, VisorFoto, useLinksDeFotos,
   RelatorioFolha, SecaoRelatorio, FotosRelatorio, FiltroPeriodo, SecaoRecolhivel,
 } from '../components'
@@ -307,14 +307,14 @@ function Ocorrencias({ dados, perfil }) {
             </select>
           </Campo>
           <Campo label="Detalhe">
-            <TextareaComAudio
+            <AreaDeTexto
               value={editando?.descricao || ''}
               onChange={(e) => setEditando((p) => ({ ...p, descricao: e.target.value }))}
               placeholder="O que aconteceu, com contexto suficiente."
             />
           </Campo>
           <Campo label="Ação tomada" dica="O que foi feito a respeito.">
-            <TextareaComAudio
+            <AreaDeTexto
               value={editando?.acao_tomada || ''}
               onChange={(e) => setEditando((p) => ({ ...p, acao_tomada: e.target.value }))}
               placeholder="Ex.: interditada a área, reforçada a sinalização…"
@@ -564,7 +564,7 @@ function Advertencias({ dados, perfil }) {
             />
           </Campo>
           <Campo label="Detalhe" dica="Opcional">
-            <TextareaComAudio
+            <AreaDeTexto
               value={editando?.descricao || ''}
               onChange={(e) => setEditando((p) => ({ ...p, descricao: e.target.value }))}
               placeholder="Contexto adicional, se precisar."
