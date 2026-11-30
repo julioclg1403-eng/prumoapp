@@ -6,7 +6,8 @@
    ============================================================ */
 
 import { useCallback, useEffect, useState } from 'react'
-import { Campo, Confirmar } from '../components'
+import { Campo, Confirmar, ChipToggle } from '../components'
+import { MODULOS_DOS_PLANOS, PLANOS_PRONTOS, nomesDosModulos } from '../lib/planos'
 import {
   souDono, donoClientes, donoSuspender, donoProdutos, donoSalvarProduto, donoExcluirProduto, donoAvisos, enviarAcesso,
 } from '../lib/assinatura'
@@ -15,7 +16,7 @@ const SITUACAO = { ativa: 'Ativa', atrasada: 'Atrasada', cancelada: 'Cancelada',
 const dia = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR') : '—')
 const hora = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 const precisaOlhar = (a) => !a.valido || ['conferir', 'erro', 'produto_desconhecido'].includes(a.resultado) || Boolean(a.erro)
-const PRODUTO_NOVO = { produto: '', plano: '', periodo: 'mensal', obras: '' }
+const PRODUTO_NOVO = { produto: '', plano: '', periodo: 'mensal', obras: '', modulos: [] }
 
 export default function Clientes({ onVoltar }) {
   const [dono, setDono] = useState(null)
@@ -58,6 +59,14 @@ export default function Clientes({ onVoltar }) {
     const obras = String(novo.obras).trim() === '' ? null : Number(novo.obras)
     if (obras !== null && !Number.isInteger(obras)) { setErro('O limite de obras é um número inteiro (vazio é sem limite).'); return }
     if (await executar(() => donoSalvarProduto({ ...novo, obras }), 'Plano salvo.')) setNovo(PRODUTO_NOVO)
+  }
+
+  const usarPlanoPronto = (pl) => setNovo({ ...novo, plano: pl.nome, obras: String(pl.obras), modulos: [...pl.modulos] })
+  // o Diário faz parte de todo plano: não se desmarca
+  const alternarModulo = (chave) => {
+    if (chave === 'diarios') return
+    const tem = novo.modulos.includes(chave)
+    setNovo({ ...novo, modulos: tem ? novo.modulos.filter((m) => m !== chave) : [...novo.modulos, chave] })
   }
 
   const suspender = (c) => {
@@ -125,6 +134,7 @@ export default function Clientes({ onVoltar }) {
                     <div className="grow">
                       <div className="t-strong" style={{ fontSize: 14 }}>{p.plano} · {p.periodo}</div>
                       <div className="t-caption" style={{ overflowWrap: 'anywhere' }}>{p.obras_limite ? `até ${p.obras_limite} obra(s)` : 'obras sem limite'} · {p.produto_id}</div>
+                      <div className="t-caption" style={{ marginTop: 2 }}>{nomesDosModulos(p.modulos)}</div>
                     </div>
                     <button className="btn btn-ghost btn-sm" disabled={ocupado} onClick={() => executar(() => donoExcluirProduto(p.produto_id), 'Plano removido. Quem já comprou continua como está.')}>Remover</button>
                   </div>
@@ -132,6 +142,15 @@ export default function Clientes({ onVoltar }) {
               </div>
               <form className="card-flat" onSubmit={salvarProduto}>
                 <div className="stack-2">
+                  <Campo label="Começar por um plano pronto" dica="Preenche o nome, o limite de obras e os módulos. O preço é definido na Kiwify.">
+                    <div className="row-wrap">
+                      {PLANOS_PRONTOS.map((pl) => (
+                        <button key={pl.nome} type="button" className={`btn btn-sm ${novo.plano === pl.nome ? 'btn-dark' : 'btn-secondary'}`} onClick={() => usarPlanoPronto(pl)}>
+                          {pl.nome}
+                        </button>
+                      ))}
+                    </div>
+                  </Campo>
                   <Campo label="Código do produto na Kiwify">
                     <input className="ipt" value={novo.produto} onChange={(e) => setNovo({ ...novo, produto: e.target.value })} />
                   </Campo>
@@ -148,7 +167,16 @@ export default function Clientes({ onVoltar }) {
                   <Campo label="Limite de obras ativas" dica="Vazio é sem limite.">
                     <input className="ipt" type="number" min="1" inputMode="numeric" value={novo.obras} onChange={(e) => setNovo({ ...novo, obras: e.target.value })} />
                   </Campo>
-                  <button className="btn btn-primary btn-block" type="submit" disabled={ocupado || !novo.produto.trim() || !novo.plano.trim()}>Salvar plano</button>
+                  <Campo label="Módulos liberados" dica="O Diário faz parte de todos os planos.">
+                    <div className="row-wrap">
+                      {MODULOS_DOS_PLANOS.map((m) => (
+                        <ChipToggle key={m.chave} ativo={novo.modulos.includes(m.chave)} onClick={() => alternarModulo(m.chave)}>
+                          {m.rotulo}
+                        </ChipToggle>
+                      ))}
+                    </div>
+                  </Campo>
+                  <button className="btn btn-primary btn-block" type="submit" disabled={ocupado || !novo.produto.trim() || !novo.plano.trim() || !novo.modulos.includes('diarios')}>Salvar plano</button>
                 </div>
               </form>
             </div>

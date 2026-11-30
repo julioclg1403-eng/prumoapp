@@ -14,6 +14,7 @@ import { useDados } from '../lib/DadosContext'
 import { useAbrirQrMaterial } from '../lib/useAbrirQrMaterial'
 import { useAbrirQrColaborador } from '../lib/useAbrirQrColaborador'
 import { contarPendencias, pendenciasGerais, moduloPermitido } from '../lib/dominio'
+import { telaNoPlano } from '../lib/planos'
 
 import InicioCampo from '../screens/inicio-campo'
 import Diarios from '../screens/diarios'
@@ -98,7 +99,7 @@ export default function AppCampo({ perfil, onSair }) {
     corpo = (
       <div className="page">
         <div className="empty" style={{ paddingTop: 80 }}>
-          Você não tem acesso a este módulo.
+          {telaNoPlano(perfil, chaveDoModulo) ? 'Você não tem acesso a este módulo.' : 'Este módulo não faz parte do plano da sua empresa.'}
           <div style={{ marginTop: 16 }}>
             <button className="btn btn-primary" onClick={() => irParaAba('inicio')}>Voltar ao início</button>
           </div>

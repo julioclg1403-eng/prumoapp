@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { useDados } from '../lib/DadosContext'
 import { Icon, Chip, PageHeader, Confirmar, Vazio, ChipToggle } from '../components'
 import { MODULOS_RESTRINGIVEIS } from '../lib/dominio'
+import { telaNoPlano } from '../lib/planos'
 import Convites from '../components/Convites'
 import TrocasDeSenha, { useTrocasDeSenha } from '../components/TrocasDeSenha'
 
@@ -177,7 +178,7 @@ export default function Usuarios({ voltar, perfil }) {
                         <div className="t-caption">Vê todos os módulos.</div>
                       ) : (
                         <div className="row-wrap">
-                          {MODULOS_RESTRINGIVEIS.map((m) => (
+                          {MODULOS_RESTRINGIVEIS.filter((m) => telaNoPlano(perfil, m.chave)).map((m) => (
                             <ChipToggle
                               key={m.chave}
                               ativo={u.modulos_permitidos.includes(m.chave)}

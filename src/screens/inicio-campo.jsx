@@ -12,6 +12,7 @@ import {
   pendentesDeRevisao, plural,
 } from '../lib/dominio'
 import { Icon, Chip, Indicador, ItemLista, Vazio, SeletorObra, useDesktop } from '../components'
+import { telaNoPlano } from '../lib/planos'
 
 export default function InicioCampo({ goto, irParaAba, perfil }) {
   const dados = useDados()
@@ -19,6 +20,7 @@ export default function InicioCampo({ goto, irParaAba, perfil }) {
   const hoje = hojeISO()
 
   const diarioHoje = diarioDaData(dados.diarios, hoje, dados.obra.id)
+  const temPendencias = telaNoPlano(perfil, 'pendencias')
   const sit = situacaoDiario(diarioHoje)
   const previstasHoje = dados.planejamento.filter((p) => p.data === hoje)
   const progresso = progressoDiario(diarioHoje)
@@ -95,16 +97,21 @@ export default function InicioCampo({ goto, irParaAba, perfil }) {
         </div>
 
         {/* ── Números do dia ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: temPendencias ? 'repeat(3, 1fr)' : '1fr', gap: 10 }}>
           <Indicador rotulo="Previstas" valor={previstasHoje.length} onClick={abrirDiarioHoje} />
-          <Indicador
-            rotulo="Atrasadas" valor={cont.atrasadas} tom={cont.atrasadas ? 'danger' : undefined}
-            onClick={() => irParaAba('pendencias')}
-          />
-          <Indicador rotulo="Em aberto" valor={cont.abertas} onClick={() => irParaAba('pendencias')} />
+          {temPendencias && (
+            <>
+              <Indicador
+                rotulo="Atrasadas" valor={cont.atrasadas} tom={cont.atrasadas ? 'danger' : undefined}
+                onClick={() => irParaAba('pendencias')}
+              />
+              <Indicador rotulo="Em aberto" valor={cont.abertas} onClick={() => irParaAba('pendencias')} />
+            </>
+          )}
         </div>
 
         {/* ── Pendências que não podem esperar ── */}
+        {temPendencias && (
         <div>
           <div className="row-between" style={{ marginBottom: 10 }}>
             <div className="t-micro">Precisa de atenção</div>
@@ -140,6 +147,7 @@ export default function InicioCampo({ goto, irParaAba, perfil }) {
             </div>
           )}
         </div>
+        )}
 
         {/* ── Cadastros provisórios feitos no campo ── */}
         {revisoes.length > 0 && (

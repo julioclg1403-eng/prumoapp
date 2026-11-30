@@ -33,6 +33,7 @@ import Producao from '../screens/producao'
 import GerencialYacht from '../screens/gerencial-yacht'
 import RelatorioSemanal from '../screens/relatorio-semanal'
 import { ehFama } from '../lib/clientes'
+import { telaNoPlano } from '../lib/planos'
 import Usuarios from '../screens/usuarios'
 import ConsultaColaborador from '../screens/consulta-colaborador'
 
@@ -114,8 +115,10 @@ export default function AppGestao({ perfil, onSair }) {
        é quem restringe os outros, em Usuários. Notificações não tem
        item de menu próprio: mora dentro de Cadastros, como mais um
        tipo selecionável ali, só visível pra admin. */
-    i.chave === 'inicio' || i.chave === 'usuarios' || perfil.role === 'admin'
-      || !perfil.modulos_permitidos || perfil.modulos_permitidos.includes(i.chave)
+    telaNoPlano(perfil, i.chave) && (
+      i.chave === 'inicio' || i.chave === 'usuarios' || perfil.role === 'admin'
+        || !perfil.modulos_permitidos || perfil.modulos_permitidos.includes(i.chave)
+    )
   ))
 
   /* A barra inferior do celular só comporta cinco destinos, e a
@@ -143,18 +146,19 @@ export default function AppGestao({ perfil, onSair }) {
      (bloco de baixo). */
   const ADMIN_ONLY = ['usuarios', 'gerencial']
   const semRestricao = perfil.role === 'admin' || !perfil.modulos_permitidos
-  const permitido = ['inicio', 'mais'].includes(chaveDoModulo) || (
+  const noPlano = telaNoPlano(perfil, chaveDoModulo)
+  const permitido = noPlano && (['inicio', 'mais'].includes(chaveDoModulo) || (
     ADMIN_ONLY.includes(chaveDoModulo)
       ? perfil.role === 'admin' && (chaveDoModulo !== 'gerencial' || ehFama(perfil.organization_id))
       : semRestricao || perfil.modulos_permitidos.includes(chaveDoModulo)
-  )
+  ))
 
   let corpo
   if (!permitido) {
     corpo = (
       <div className="page">
         <div className="empty" style={{ paddingTop: 80 }}>
-          Você não tem acesso a este módulo.
+          {noPlano ? 'Você não tem acesso a este módulo.' : 'Este módulo não faz parte do plano da sua empresa.'}
           <div style={{ marginTop: 16 }}>
             <button className="btn btn-primary" onClick={() => irParaAba('inicio')}>Voltar ao início</button>
           </div>

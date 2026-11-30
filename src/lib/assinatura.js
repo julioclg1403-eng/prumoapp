@@ -17,7 +17,7 @@ export const souDono = () => supabase.rpc('sou_dono')
 export const donoClientes = () => supabase.rpc('dono_clientes')
 export const donoSuspender = (id, suspender) => supabase.rpc('dono_suspender', { p_assinatura: id, p_suspender: suspender })
 export const donoProdutos = () => supabase.rpc('dono_produtos')
-export const donoSalvarProduto = ({ produto, plano, periodo, obras }) =>
-  supabase.rpc('dono_salvar_produto', { p_produto: produto, p_plano: plano, p_periodo: periodo, p_obras: obras })
+export const donoSalvarProduto = ({ produto, plano, periodo, obras, modulos }) =>
+  supabase.rpc('dono_salvar_produto', { p_produto: produto, p_plano: plano, p_periodo: periodo, p_obras: obras, p_modulos: modulos })
 export const donoExcluirProduto = (produto) => supabase.rpc('dono_excluir_produto', { p_produto: produto })
 export const donoAvisos = () => supabase.rpc('dono_avisos')

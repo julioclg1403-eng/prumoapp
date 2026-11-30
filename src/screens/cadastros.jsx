@@ -12,6 +12,7 @@
 import { useState, useMemo } from 'react'
 import { useDados } from '../lib/DadosContext'
 import { normalizarParaCasar, moduloPermitido, plural } from '../lib/dominio'
+import { telaNoPlano } from '../lib/planos'
 import {
   Icon, Chip, PageHeader, Segmentos, Sheet, Campo, Confirmar, Vazio, ItemLista, ChipToggle, Selecionavel,
 } from '../components'
@@ -151,13 +152,17 @@ const TIPOS = {
   },
 }
 
+// cadastros que só servem a um módulo: somem se o plano não tiver o módulo
+const MODULO_DO_CADASTRO = { tiposTreinamento: 'seguranca', estruturaCustos: 'planejamento' }
+
 export default function Cadastros({ voltar, perfil, params = {} }) {
   const dados = useDados()
   /* Os cadastros de Projetos (soAdmin) só aparecem pra quem tem o
      módulo Projetos liberado — mesma regra de moduloPermitido que o
      resto do app, banco (RLS `tem_modulo`) concordando. */
   const TIPOS_VISIVEIS = Object.fromEntries(
-    Object.entries(TIPOS).filter(([, d]) => !d.soAdmin || moduloPermitido(perfil, 'projetos')),
+    Object.entries(TIPOS).filter(([chave, d]) => (!d.soAdmin || moduloPermitido(perfil, 'projetos'))
+      && telaNoPlano(perfil, MODULO_DO_CADASTRO[chave] || 'cadastros')),
   )
   /* Notificações e Catálogo de Serviços não são cadastros de verdade
      (não têm `dados[tipo]` nem formulário genérico) — são pseudo-abas
@@ -168,7 +173,7 @@ export default function Cadastros({ voltar, perfil, params = {} }) {
   const ehAdmin = perfil?.role === 'admin'
   const naoCampo = perfil?.role !== 'campo'
   const PSEUDO_ABAS = [
-    ...(naoCampo ? [{ valor: 'catalogoServicos', rotulo: 'Catálogo de Serviços' }] : []),
+    ...(naoCampo && telaNoPlano(perfil, 'producao') ? [{ valor: 'catalogoServicos', rotulo: 'Catálogo de Serviços' }] : []),
     ...(ehAdmin ? [{ valor: 'notificacoes', rotulo: 'Notificações (admin)' }] : []),
   ]
   const opcoesTipo = [
@@ -566,7 +571,7 @@ export default function Cadastros({ voltar, perfil, params = {} }) {
             </Campo>
           )}
 
-          {tipo === 'servicos' && (
+          {tipo === 'servicos' && telaNoPlano(perfil, 'planejamento') && (
             <Campo
               label="Etapas do cronograma"
               dica={

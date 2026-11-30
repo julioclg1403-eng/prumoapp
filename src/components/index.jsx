@@ -975,6 +975,7 @@ export function CampoAnexos({ anexos, links, onAdicionar, onRemover, bloqueado, 
 export function ChipToggle({ ativo, onClick, disabled, children }) {
   return (
     <button
+      type="button"
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
       className="chip"

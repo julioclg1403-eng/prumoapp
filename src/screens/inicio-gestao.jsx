@@ -22,6 +22,7 @@ import {
 import { GraficoColunas, GraficoDonut, CurvaSPrevision, ProgressoMensalPrevision } from '../components/charts'
 import LinhaDeBalanco from '../components/LinhaDeBalanco'
 import { ehFama } from '../lib/clientes'
+import { telaNoPlano } from '../lib/planos'
 
 const ROTULO_DESTINO = {
   almoxarifado: 'Almoxarifado', epi: 'EPI', administracao: 'Administração', equipamentos: 'Equipamentos',
@@ -47,6 +48,7 @@ export default function InicioGestao({ goto, irParaAba, perfil }) {
   }, [dados.obra.id])
 
   const diarioHoje = diarioDaData(dados.diarios, hoje, dados.obra.id)
+  const temPendencias = telaNoPlano(perfil, 'pendencias')
 
   const pendenciasGeraisDaObra = pendenciasGerais(dados.pendencias)
   const cont = contarPendencias(pendenciasGeraisDaObra, hoje)
@@ -225,7 +227,7 @@ export default function InicioGestao({ goto, irParaAba, perfil }) {
       <div className="page">
         <PageHeader
           titulo="Visão da obra" sub={`Últimos 7 dias · até ${formatarData(hoje)}`}
-          acao={ehFama(perfil.organization_id) ? null : (
+          acao={ehFama(perfil.organization_id) || !telaNoPlano(perfil, 'relatorio') ? null : (
             /* Atalho do relatório semanal, no canto do cabeçalho. A Fama
                (Yacht e Sede) continua com o Início que já tinha. */
             <button
@@ -321,11 +323,13 @@ export default function InicioGestao({ goto, irParaAba, perfil }) {
               onClick={() => irParaAba('efetivo')}
             />
             <Indicador rotulo="Média 7 dias" valor={semana.media} onClick={() => irParaAba('efetivo')} />
-            <Indicador
-              rotulo="Pendências atrasadas" valor={cont.atrasadas}
-              tom={cont.atrasadas ? 'danger' : undefined}
-              onClick={() => irParaAba('pendencias')}
-            />
+            {temPendencias && (
+              <Indicador
+                rotulo="Pendências atrasadas" valor={cont.atrasadas}
+                tom={cont.atrasadas ? 'danger' : undefined}
+                onClick={() => irParaAba('pendencias')}
+              />
+            )}
             <Indicador
               rotulo="Aguardando revisão" valor={revisoes.length}
               tom={revisoes.length ? 'info' : undefined}
@@ -363,6 +367,8 @@ export default function InicioGestao({ goto, irParaAba, perfil }) {
                 </button>
               </div>
 
+              {temPendencias && (
+              <>
               <div className="card">
                 <div className="row-between" style={{ marginBottom: 14 }}>
                   <TituloPainel icone="pendencias" cor="var(--danger)" titulo="Pendências" />
@@ -403,6 +409,8 @@ export default function InicioGestao({ goto, irParaAba, perfil }) {
                   </div>
                 )}
               </div>
+              </>
+              )}
             </div>
 
             {(dados.suprimentos || []).length > 0 && (

@@ -19,6 +19,8 @@ import NovaSenha from './pages/NovaSenha'
 import AppCampo from './pages/AppCampo'
 import AppGestao from './pages/AppGestao'
 import { lerLinkDoEndereco, linkGuardado, esquecerLink } from './lib/linkConvite'
+import { minhaSituacao } from './lib/assinatura'
+import { telaNoPlano } from './lib/planos'
 
 /* Lidos uma vez, antes de qualquer tela. O endereço do link de nova
    senha é apagado pelo Supabase logo depois de lido, por isso a
@@ -68,8 +70,16 @@ export default function App() {
         .from('profiles').select('*').eq('id', sessao.user.id).maybeSingle()
       if (!vivo) return
       if (error) console.error('[Prumo] carregar o perfil:', error)
+      let modulos = null
+      if (data?.organization_id) {
+        // quais módulos o plano da empresa inclui (vazio = todos); o banco confere de novo
+        const situacao = await minhaSituacao()
+        if (situacao.error) console.error('[Prumo] plano da empresa:', situacao.error)
+        modulos = situacao.data?.[0]?.modulos ?? null
+        if (!vivo) return
+      }
       setErroPerfil(!!error)
-      setPerfil(data || null)
+      setPerfil(data ? { ...data, plano_modulos: modulos } : null)
       setCarregando(false)
     })()
 

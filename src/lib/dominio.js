@@ -10,6 +10,7 @@
    Nunca usar toISOString() para data de calendário: ele converte
    para UTC e no fuso do Brasil o diário do dia 5 vira dia 4.     */
 
+import { telaNoPlano } from './planos'
 export function paraISO(data) {
   const d = data instanceof Date ? data : new Date(data)
   const mes = String(d.getMonth() + 1).padStart(2, '0')
@@ -360,7 +361,9 @@ export const MODULOS_RESTRINGIVEIS = [
    mesma regra como qualquer outro módulo, tela e banco (RLS
    `private.tem_modulo`) concordando. */
 export function moduloPermitido(perfil, chave) {
-  return perfil.role === 'admin' || !perfil.modulos_permitidos || perfil.modulos_permitidos.includes(chave)
+  // o plano da empresa vale para todos, inclusive o admin
+  return telaNoPlano(perfil, chave)
+    && (perfil.role === 'admin' || !perfil.modulos_permitidos || perfil.modulos_permitidos.includes(chave))
 }
 
 /* ── Pendências ──────────────────────────────────────────────

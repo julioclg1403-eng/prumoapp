@@ -95,7 +95,7 @@ export default function SemAcesso({ perfil, onEntrou, onSair }) {
             <label className="row-flex" style={{ gap: 8, alignItems: 'flex-start' }}>
               <input type="checkbox" checked={exemplo} onChange={(e) => setExemplo(e.target.checked)} style={{ marginTop: 3 }} />
               <span className="t-caption" style={{ lineHeight: 1.5 }}>
-                Começar com dados de exemplo (uma semana de diários, equipe e pendências fictícios) para conhecer o app.
+                Começar com dados de exemplo (fictícios) para conhecer o app.
               </span>
             </label>
             {erro && <div className="alert danger">{erro}</div>}
