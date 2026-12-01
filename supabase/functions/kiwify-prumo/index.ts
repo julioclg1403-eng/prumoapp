@@ -13,7 +13,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { receberAviso } from './regras.js'
 
 // endereço que o e-mail "criar senha" abre; precisa ser o Site URL do Supabase
-const URL_APP = Deno.env.get('URL_APP') || 'https://prumoapp-kohl.vercel.app'
+const URL_APP = Deno.env.get('URL_APP') || 'https://prumoappbr.com.br'
 
 const admin = createClient(
   Deno.env.get('SUPABASE_URL')!,

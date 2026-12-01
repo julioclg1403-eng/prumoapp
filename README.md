@@ -2,7 +2,7 @@
 
 App de gestão de obra. React 19 + Vite 6 + Supabase + Vercel.
 
-**No ar:** https://prumoapp-kohl.vercel.app
+**No ar:** https://prumoappbr.com.br (o endereço antigo, https://prumoapp-kohl.vercel.app, continua funcionando)
 
 Estado atual: **publicado, com banco de dados real e as duas obras
 cadastradas** (YACHT by Fama e SEDE FAMA).

@@ -14,12 +14,13 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { acessoPorLink } from './regras.js'
 
 const ORIGENS_PERMITIDAS = new Set([
+  'https://prumoappbr.com.br',
   'https://prumoapp-kohl.vercel.app',
   'http://localhost:5173',
 ])
 
 function corsHeaders(origin: string | null) {
-  const permitida = origin && ORIGENS_PERMITIDAS.has(origin) ? origin : 'https://prumoapp-kohl.vercel.app'
+  const permitida = origin && ORIGENS_PERMITIDAS.has(origin) ? origin : 'https://prumoappbr.com.br'
   return {
     'Access-Control-Allow-Origin': permitida,
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
