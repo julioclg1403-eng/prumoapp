@@ -3,12 +3,23 @@ import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import App from './App.jsx'
+import { dentroDoFama, entrarPeloPasse } from './lib/passe'
 
-createRoot(document.getElementById('root')).render(
+const raiz = createRoot(document.getElementById('root'))
+const abrirApp = () => raiz.render(
   <StrictMode>
     <App />
   </StrictMode>,
 )
+
+/* Aberto dentro do Fama Obras: confere o passe ANTES de montar o app,
+   para a sessão de outra pessoa nunca chegar a aparecer. */
+if (dentroDoFama()) {
+  raiz.render(<div className="app"><div className="empty" style={{ paddingTop: 120 }}>Abrindo pelo Fama Obras…</div></div>)
+  entrarPeloPasse().finally(abrirApp)
+} else {
+  abrirApp()
+}
 
 /* Duas partes pro app nunca ficar preso numa versão velha:
 

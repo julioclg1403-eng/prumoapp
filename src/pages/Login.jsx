@@ -4,6 +4,7 @@
    ============================================================ */
 
 import { useState } from 'react'
+import { avisoDoPasse } from '../lib/passe'
 import { APP_NOME } from '../lib/config'
 import { supabase, supabaseConfigurado } from '../lib/supabase'
 import { Campo } from '../components'
@@ -108,6 +109,7 @@ export default function Login() {
           </div>
 
           <form className="card stack-2" onSubmit={entrar}>
+            {avisoDoPasse() && <div className="alert info" style={{ lineHeight: 1.5 }}>{avisoDoPasse()}</div>}
             <Campo label="E-mail">
               <input
                 className="ipt" type="email" autoComplete="username" inputMode="email"
