@@ -458,6 +458,9 @@ export default function Pendencias({ perfil, params = {} }) {
                           <span className="t-caption">
                             {dados.perfilPorId(p.responsavel_id)?.nome || 'Sem responsável'}
                           </span>
+                          {p.location_id && dados.nomeDe(dados.locais, p.location_id) && (
+                            <span className="t-caption">· {dados.nomeDe(dados.locais, p.location_id)}</span>
+                          )}
                           {p.prazo && <span className="t-caption">· prazo {formatarData(p.prazo)}</span>}
                           {p.prioridade === 'alta' && !resolvida && (
                             <span className="t-caption" style={{ color: 'var(--danger)', fontWeight: 600 }}>
@@ -571,6 +574,17 @@ export default function Pendencias({ perfil, params = {} }) {
             >
               <option value="">Sem responsável</option>
               {dados.perfis.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
+            </select>
+          </Campo>
+          <Campo label="Local" dica="Pavimento ou área da obra a que a pendência se refere. Opcional.">
+            <select
+              className="sel" value={editando?.location_id || ''}
+              onChange={(e) => setEditando((p) => ({ ...p, location_id: e.target.value || null }))}
+            >
+              <option value="">Sem local</option>
+              {dados.locais.filter((l) => l.ativo !== false).map((l) => (
+                <option key={l.id} value={l.id}>{l.nome}</option>
+              ))}
             </select>
           </Campo>
           <div className="row-flex" style={{ alignItems: 'flex-end' }}>

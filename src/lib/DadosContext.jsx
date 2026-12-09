@@ -910,6 +910,7 @@ export function DadosProvider({ perfil, children }) {
         titulo: p.titulo,
         descricao: p.descricao || null,
         responsavel_id: p.responsavel_id || null,
+        location_id: p.location_id || null,
         prioridade: p.prioridade || 'media',
         prazo: p.prazo || null,
         status: p.status || 'aberta',
